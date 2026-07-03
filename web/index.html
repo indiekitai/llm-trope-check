@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Slop Detector — pre-publish style check for your writing | llm-trope-check</title>
+<meta name="description" content="Paste any text and get an instant A–F report on how 'AI-written' it reads. A pre-publish style check that flags delve, tapestry, 'Certainly!', em-dash reframes and 25+ other LLM tells. Free, runs entirely in your browser, nothing uploaded." />
+<link rel="canonical" href="https://example.com/" />
+<meta name="theme-color" content="#0d1117" />
+
+<!-- Open Graph -->
+<meta property="og:title" content="AI Slop Detector — pre-publish style check" />
+<meta property="og:description" content="Paste text, get an A–F style report and a shareable score card. 28 LLM tells, runs fully in your browser. Nothing uploaded." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://example.com/" />
+<meta property="og:site_name" content="AI Slop Detector" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AI Slop Detector — pre-publish style check" />
+<meta name="twitter:description" content="Paste text, get an A–F style report and a shareable score card. Runs fully in your browser — nothing uploaded." />
+
+<!--
+  ── Privacy-friendly, cookieless analytics placeholder ──
+  Pick ONE of the snippets below and replace YOUR-DOMAIN with the domain
+  you deploy this page to. Both Plausible and umami are cookieless and
+  GDPR-friendly. Left commented out on purpose so the page ships with
+  ZERO third-party requests by default — uncomment after you self-host
+  or sign up, and after you have a privacy notice you're comfortable with.
+
+  Plausible (https://plausible.io):
+  <script defer data-domain="YOUR-DOMAIN" src="https://plausible.io/js/script.js"></script>
+
+  umami (https://umami.is — self-hostable):
+  <script defer src="https://YOUR-UMAMI-HOST/script.js" data-website-id="YOUR-WEBSITE-ID"></script>
+-->
+
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --line:#21262d; --txt:#e6edf3; --muted:#8b949e;
+    --a:#3fb950; --b:#bada55; --c:#d29922; --d:#f85149; --f:#da3633; --accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:-.5px}
+  h1 .em{font-size:30px}
+  .sub{color:var(--muted);margin:0 0 10px}
+  .positioning{color:var(--muted);font-size:13px;margin:0 0 26px;border-left:2px solid var(--line);padding-left:12px}
+  textarea{width:100%;min-height:200px;background:var(--panel);color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;padding:14px;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  button{background:var(--accent);color:#04101f;border:0;border-radius:8px;padding:11px 20px;font-size:15px;
+    font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  button:hover{filter:brightness(1.08)}
+  .count{color:var(--muted);font-size:13px;margin-left:auto}
+  #result{margin-top:30px;display:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .scoreTop{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .grade{font-size:62px;font-weight:800;line-height:1;width:96px;text-align:center}
+  .meta .label{font-size:20px;font-weight:700;margin:0 0 2px}
+  .meta .scoreline{color:var(--muted);font-size:14px}
+  .bar{height:12px;border-radius:6px;background:#0a0d12;margin-top:18px;overflow:hidden}
+  .bar > span{display:block;height:100%;border-radius:6px;transition:width .6s ease}
+  .cats{margin-top:24px}
+  .cat{margin-top:18px}
+  .cat h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:0 0 8px}
+  .find{border-left:2px solid var(--line);padding:4px 0 4px 12px;margin:0 0 10px}
+  .find .nm{font-weight:600}
+  .find .ctx{color:var(--muted);font-family:ui-monospace,monospace;font-size:13px;display:block;margin:2px 0;word-break:break-word}
+  .find .tip{color:var(--c);font-size:13px}
+  .clean{color:var(--a);font-weight:600}
+  .share{margin-top:18px}
+  #shareImgWrap{margin-top:18px;display:none}
+  #shareImgWrap canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;display:block}
+  #shareImgWrap .imgActions{margin-top:12px}
+  #shareImgWrap .hint{color:var(--muted);font-size:12px;margin-top:8px}
+  .funnel{margin-top:38px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:14px}
+  .funnel code{background:#0a0d12;padding:2px 7px;border-radius:5px;color:var(--txt);word-break:break-all}
+  .funnel a{color:var(--accent);text-decoration:none}
+  .grade-A{color:var(--a)} .grade-B{color:var(--b)} .grade-C{color:var(--c)}
+  .grade-D{color:var(--d)} .grade-F{color:var(--f)}
+  .bg-A{background:var(--a)} .bg-B{background:var(--b)} .bg-C{background:var(--c)}
+  .bg-D{background:var(--d)} .bg-F{background:var(--f)}
+  .privacy{font-size:12px;color:var(--muted);margin-top:14px}
+  @media (max-width:560px){
+    .wrap{padding:28px 16px 60px}
+    h1{font-size:25px}
+    .grade{font-size:48px;width:72px}
+    .scoreTop{gap:14px}
+    .meta .label{font-size:18px}
+    button{padding:11px 16px;font-size:14px;flex:1 1 auto}
+    .count{flex-basis:100%;margin-left:0;text-align:right}
+    .share button,#shareImgWrap .imgActions button{flex:1 1 auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🫧 AI Slop Detector</h1>
+  <p class="sub">Paste any text. Get an instant A–F report on how <em>AI-written</em> it reads — before you publish.</p>
+  <p class="positioning">A <strong>pre-publish style check</strong> / editorial self-audit — not an "AI detector." It flags the
+    over-used phrasing LLMs lean on (delve, tapestry, "It's not X — it's Y") so you can tighten your draft. Treat it as a writing-style smell test, not proof of authorship.</p>
+
+  <textarea id="input" placeholder="Paste a blog post, email, essay, or PR description…"></textarea>
+  <div class="row">
+    <button id="check">Check my text</button>
+    <button id="sample" class="ghost">Try a sample</button>
+    <span class="count" id="count">0 words</span>
+  </div>
+
+  <div id="result">
+    <div class="card" id="resultCard">
+      <div class="scoreTop">
+        <div class="grade" id="grade">–</div>
+        <div class="meta">
+          <p class="label" id="label"></p>
+          <p class="scoreline"><span id="score">0</span>/100 AI-slop score · <span id="wc">0</span> words · <span id="fc">0</span> tells found</p>
+        </div>
+      </div>
+      <div class="bar"><span id="bar" style="width:0"></span></div>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="share row">
+      <button id="copy" class="ghost">📋 Copy result to share</button>
+      <button id="makeImg" class="ghost">🖼️ Generate share image</button>
+      <button id="shareBtn" class="ghost" style="display:none">Share</button>
+    </div>
+    <div id="shareImgWrap">
+      <canvas id="shareCanvas" width="1200" height="630" aria-label="Shareable AI-slop score card"></canvas>
+      <div class="imgActions row">
+        <button id="downloadImg" class="ghost">⬇️ Download PNG</button>
+        <button id="copyImg" class="ghost">📋 Copy image</button>
+        <button id="shareImg" class="ghost" style="display:none">📤 Share image</button>
+      </div>
+      <p class="hint">Drop this card in a tweet or post. The card is rendered locally — nothing leaves your browser.</p>
+    </div>
+  </div>
+
+  <div class="funnel">
+    <p><strong>Want this in your workflow?</strong></p>
+    <p>Run it on every commit / blog post from the terminal:</p>
+    <p><code>npx @indiekitai/llm-trope-check your-post.md</code></p>
+    <p>CI-friendly exit codes &amp; JSON output for editorial pipelines.
+       A hosted API + team dashboard for content teams is in the works —
+       <a href="https://www.npmjs.com/package/@indiekitai/llm-trope-check">star the npm package</a> to follow.</p>
+    <p class="privacy">🔒 Your text never leaves this page. All scoring runs in your browser — nothing is uploaded or stored.</p>
+  </div>
+</div>
+
+<script type="module">
+import { scan } from '../src/index.js';
+
+const $ = id => document.getElementById(id);
+const SAMPLE = `Certainly! Let's delve into this rich tapestry of ideas. It's important to note that in today's fast-paced world, navigating the ever-evolving landscape of innovation underscores a multifaceted approach. Ultimately, this not only fosters growth but also empowers stakeholders to unlock their full potential.`;
+
+function words(t){ return t.trim() ? t.trim().split(/\s+/).length : 0; }
+
+const GRADE_COLOR = { A:'#3fb950', B:'#bada55', C:'#d29922', D:'#f85149', F:'#da3633' };
+
+$('input').addEventListener('input', e => $('count').textContent = words(e.target.value) + ' words');
+
+$('sample').addEventListener('click', () => {
+  $('input').value = SAMPLE;
+  $('count').textContent = words(SAMPLE) + ' words';
+  run();
+});
+
+$('check').addEventListener('click', run);
+
+let last = null;
+function run(){
+  const text = $('input').value;
+  if (!text.trim()){ $('input').focus(); return; }
+  const r = scan(text);
+  last = r;
+  render(r);
+}
+
+function render(r){
+  $('result').style.display = 'block';
+  $('shareImgWrap').style.display = 'none'; // hide stale card until regenerated
+  const g = $('grade');
+  g.textContent = r.grade;
+  g.className = 'grade grade-' + r.grade;
+  $('label').textContent = r.label;
+  $('label').className = 'label grade-' + r.grade;
+  $('score').textContent = r.score;
+  $('wc').textContent = r.wordCount;
+  $('fc').textContent = r.findingCount;
+  const bar = $('bar');
+  bar.className = 'bg-' + r.grade;
+  requestAnimationFrame(() => { bar.style.width = r.score + '%'; });
+
+  const cats = $('cats');
+  cats.innerHTML = '';
+  if (r.findingCount === 0){
+    cats.innerHTML = '<p class="clean">✓ No common LLM tells found. Reads human.</p>';
+  } else {
+    for (const [cat, finds] of Object.entries(r.byCategory)){
+      const el = document.createElement('div');
+      el.className = 'cat';
+      el.innerHTML = '<h3>' + esc(cat) + '</h3>' + finds.map(f =>
+        '<div class="find"><span class="nm">' + esc(f.name) + '</span>' +
+        '<span class="ctx">L' + f.line + '  ' + esc(f.context) + '</span>' +
+        '<span class="tip">💡 ' + esc(f.tip) + '</span></div>'
+      ).join('');
+      cats.appendChild(el);
+    }
+  }
+  $('result').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ─────────────── Shareable score card (canvas → PNG) ─────────────── */
+
+const LABEL_EMOJI = { A:'🟢', B:'🟡', C:'🟠', D:'🔴', F:'⛔' };
+// strip the trailing emoji the core lib appends, so we can place it deliberately
+function cleanLabel(label){ return label.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]️?\s*$/u, '').trim(); }
+
+function drawCard(r){
+  const canvas = $('shareCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const color = GRADE_COLOR[r.grade] || '#58a6ff';
+
+  // background
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, W, H);
+
+  // subtle panel inset
+  roundRect(ctx, 40, 40, W - 80, H - 80, 28);
+  ctx.fillStyle = '#161b22';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#21262d';
+  ctx.stroke();
+
+  // accent strip on the left, tinted by grade
+  roundRect(ctx, 40, 40, 18, H - 80, 9);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  // header / brand
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '600 30px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  ctx.fillText('🫧  AI SLOP DETECTOR', 96, 120);
+
+  // big grade
+  ctx.fillStyle = color;
+  ctx.font = '800 220px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  ctx.fillText(r.grade, 96, 360);
+
+  // label
+  const gradeWidth = ctx.measureText(r.grade).width;
+  const labelX = 96 + gradeWidth + 50;
+  ctx.fillStyle = '#e6edf3';
+  ctx.font = '700 56px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  ctx.fillText(cleanLabel(r.label) + ' ' + (LABEL_EMOJI[r.grade] || ''), labelX, 250);
+
+  // stats line
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '400 38px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  ctx.fillText(`${r.score}/100 AI-slop · ${r.wordCount} words · ${r.findingCount} tells`, labelX, 320);
+
+  // progress bar
+  const barX = 96, barY = 430, barW = W - 96 - 96, barH = 26;
+  roundRect(ctx, barX, barY, barW, barH, 13);
+  ctx.fillStyle = '#0a0d12';
+  ctx.fill();
+  const fillW = Math.max(barH, Math.round(barW * (r.score / 100)));
+  roundRect(ctx, barX, barY, fillW, barH, 13);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  // footer / call to action
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '400 30px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  ctx.fillText('Pre-publish style check · runs in your browser · nothing uploaded', 96, 540);
+  ctx.fillStyle = '#58a6ff';
+  ctx.font = '600 30px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText('npx @indiekitai/llm-trope-check', 96, 585);
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function canvasBlob(){
+  return new Promise(resolve => $('shareCanvas').toBlob(resolve, 'image/png'));
+}
+
+$('makeImg').addEventListener('click', () => {
+  if (!last) return;
+  drawCard(last);
+  $('shareImgWrap').style.display = 'block';
+  $('shareImgWrap').scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+
+$('downloadImg').addEventListener('click', () => {
+  if (!last) return;
+  const a = document.createElement('a');
+  a.download = `ai-slop-score-${last.grade}.png`;
+  a.href = $('shareCanvas').toDataURL('image/png');
+  a.click();
+});
+
+$('copyImg').addEventListener('click', async () => {
+  const btn = $('copyImg');
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no clipboard image support');
+    const blob = await canvasBlob();
+    await navigator.clipboard.write([ new ClipboardItem({ 'image/png': blob }) ]);
+    btn.textContent = '✓ Image copied!';
+  } catch {
+    btn.textContent = '⚠️ Use Download instead';
+  }
+  setTimeout(() => btn.textContent = '📋 Copy image', 2200);
+});
+
+// Web Share with file (mobile) — only if supported for files
+if (navigator.canShare){
+  const sib = $('shareImg');
+  sib.style.display = 'inline-block';
+  sib.addEventListener('click', async () => {
+    try {
+      const blob = await canvasBlob();
+      const file = new File([blob], `ai-slop-score-${last.grade}.png`, { type:'image/png' });
+      if (navigator.canShare({ files:[file] })){
+        await navigator.share({ files:[file], title:'AI Slop Detector', text: shareText() });
+      } else {
+        await navigator.share({ title:'AI Slop Detector', text: shareText(), url: location.href });
+      }
+    } catch { /* user cancelled */ }
+  });
+}
+
+/* ─────────────── Text share ─────────────── */
+
+function shareText(){
+  if (!last) return '';
+  return `My text scored ${last.grade} (${last.score}/100 AI-slop) — ${last.findingCount} LLM tells found.\nChecked with the AI Slop Detector 🫧`;
+}
+
+$('copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(shareText() + '\n' + location.href);
+  $('copy').textContent = '✓ Copied!';
+  setTimeout(() => $('copy').textContent = '📋 Copy result to share', 1800);
+});
+
+if (navigator.share){
+  const sb = $('shareBtn'); sb.style.display = 'inline-block';
+  sb.addEventListener('click', () => navigator.share({ title:'AI Slop Detector', text:shareText(), url:location.href }));
+}
+</script>
+</body>
+</html>

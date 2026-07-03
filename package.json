@@ -1,0 +1,44 @@
+{
+  "name": "@indiekitai/llm-trope-check",
+  "version": "1.0.1",
+  "description": "Detect LLM writing patterns in your text — score and highlight AI tropes before you publish",
+  "type": "module",
+  "bin": {
+    "ltc": "./bin/ltc.js",
+    "llm-trope-check": "./bin/ltc.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "keywords": [
+    "llm",
+    "ai",
+    "writing",
+    "tropes",
+    "detect",
+    "checker",
+    "chatgpt",
+    "claude",
+    "ai-detection",
+    "writing-quality"
+  ],
+  "author": "XiaoQi <xiao-qi@cutie.app>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/indiekitai/llm-trope-check"
+  }
+}
